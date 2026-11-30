@@ -1,4 +1,4 @@
-"""График калорий по дням из сводной таблицы health/журнал-еды.md.
+"""График калорий по дням из сводных таблиц health/питание/ГГГГ-ММ.md (по месяцам).
 
 Столбцы — калории за день, линия — среднее за 7 дней.
 Запуск: python3 health/plot_calories.py
@@ -14,7 +14,8 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).parent
-LOG = HERE / "журнал-еды.md"
+# Журнал питания разбит по месяцам: каждая сводка — в своём файле.
+LOGS = sorted((HERE / "питание").glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].md"))
 OUT = HERE / "calories.png"
 YEAR = 2026
 
@@ -40,7 +41,7 @@ ROW = re.compile(r"^\| (\d\d)\.(\d\d) \([^)]*\) \|.*\| ~?(\d+)＋?\s*\|[^|]*\|$"
 
 
 def load():
-    text = LOG.read_text(encoding="utf-8")
+    text = "\n".join(p.read_text(encoding="utf-8") for p in LOGS)
     days = {}
     for d, m, kcal in ROW.findall(text):
         days[dt.date(YEAR, int(m), int(d))] = int(kcal)
