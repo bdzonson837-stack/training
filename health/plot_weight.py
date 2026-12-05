@@ -121,13 +121,13 @@ def main():
 
     for goal, label, color in [(GOAL_PHASE1, "78 кг — прежний ориентир", "#6b7280"),
                                (GOAL_PHASE2, "73 кг — прежний ориентир", "#6b7280"),
-                               (GOAL_OLD_FINAL, "70 кг — прежняя цель", "#6b7280"),
-                               (GOAL_FINAL, "66 кг — цель фазы 3", "#4d7c0f")]:
+                               (GOAL_OLD_FINAL, "70 кг — цель фазы 3", "#7c3aed"),
+                               (GOAL_FINAL, "66 кг — цель фазы 4 (итоговая)", "#4d7c0f")]:
         ax.axhline(goal, color=color, linestyle="--", linewidth=1.1, alpha=0.8, zorder=1)
         ax.annotate(label, (dates[0], goal), textcoords="offset points",
                     xytext=(4, 5), color=color, fontsize=9)
 
-    ax.set_title("Вес — фазы 1–3 · цель 66 кг", fontsize=14, fontweight="bold", pad=14)
+    ax.set_title("Вес — фазы 1–4 · цель 66 кг", fontsize=14, fontweight="bold", pad=14)
     ax.set_ylabel("кг")
     ax.set_ylim(min(GOAL_FINAL, min(weights)) - 0.8, max(weights) + 1.2)
     ax.set_yticks(range(int(min(GOAL_FINAL, min(weights))), int(max(weights)) + 2))
