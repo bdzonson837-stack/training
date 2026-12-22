@@ -20,12 +20,14 @@ OUT = HERE / "weight.png"
 
 GOAL_PHASE1 = 78.0
 GOAL_PHASE2 = 73.0
-GOAL_FINAL = 66.0
+GOAL_FINAL = 65.0
 GOAL_OLD_FINAL = 70.0
 BREAK1_START = dt.datetime(2026, 8, 12)
 PHASE2_START = dt.datetime(2026, 9, 1)
 BREAK2_START = dt.datetime(2026, 10, 17)
 PHASE3_START = dt.datetime(2026, 11, 2)
+BREAK3_START = dt.datetime(2026, 12, 20)
+BREAK3_END_EXCLUSIVE = dt.datetime(2027, 1, 7)
 # Первые дни после перерыва чувствительны к воде и гликогену.
 # Это порог для отображения описательного тренда, не гарантия его точности.
 MIN_TREND_POINTS = 7
@@ -72,7 +74,7 @@ def main():
     phases = [
         ("Фаза 1", phase_points(dates, weights, end=BREAK1_START), "#f59e0b", "-"),
         ("Фаза 2", phase_points(dates, weights, PHASE2_START, BREAK2_START), "#dc2626", "--"),
-        ("Фаза 3", phase_points(dates, weights, PHASE3_START), "#7c3aed", "-."),
+        ("Фаза 3", phase_points(dates, weights, PHASE3_START, BREAK3_START), "#7c3aed", "-."),
     ]
 
     plt.rcParams.update({"font.size": 11, "axes.edgecolor": "#cccccc", "axes.linewidth": 0.8})
@@ -98,7 +100,10 @@ def main():
         print(f"{name}: {len(points)} замеров, {endpoints[0]:%d.%m}–{endpoints[-1]:%d.%m}, {rate} кг/нед")
 
     # Перерывы видны на графике, но не участвуют в регрессиях дефицита.
-    for start, end in [(BREAK1_START, PHASE2_START), (BREAK2_START, PHASE3_START)]:
+    for start, end in [(BREAK1_START, PHASE2_START), (BREAK2_START, PHASE3_START),
+                       (BREAK3_START, BREAK3_END_EXCLUSIVE)]:
+        if start > dates[-1]:
+            continue
         ax.axvspan(start, end, color="#d1d5db", alpha=0.35, zorder=0)
         ax.text(start + (end - start) / 2, 0.98, "Перерыв", transform=ax.get_xaxis_transform(),
                 ha="center", va="top", fontsize=9, color="#4b5563")
@@ -122,12 +127,12 @@ def main():
     for goal, label, color in [(GOAL_PHASE1, "78 кг — прежний ориентир", "#6b7280"),
                                (GOAL_PHASE2, "73 кг — прежний ориентир", "#6b7280"),
                                (GOAL_OLD_FINAL, "70 кг — цель фазы 3", "#7c3aed"),
-                               (GOAL_FINAL, "66 кг — цель фазы 4 (итоговая)", "#4d7c0f")]:
+                               (GOAL_FINAL, f"{GOAL_FINAL:g} кг — цель фазы 4 (итоговая)", "#4d7c0f")]:
         ax.axhline(goal, color=color, linestyle="--", linewidth=1.1, alpha=0.8, zorder=1)
         ax.annotate(label, (dates[0], goal), textcoords="offset points",
                     xytext=(4, 5), color=color, fontsize=9)
 
-    ax.set_title("Вес — фазы 1–4 · цель 66 кг", fontsize=14, fontweight="bold", pad=14)
+    ax.set_title(f"Вес — фазы 1–4 · цель {GOAL_FINAL:g} кг", fontsize=14, fontweight="bold", pad=14)
     ax.set_ylabel("кг")
     ax.set_ylim(min(GOAL_FINAL, min(weights)) - 0.8, max(weights) + 1.2)
     ax.set_yticks(range(int(min(GOAL_FINAL, min(weights))), int(max(weights)) + 2))
